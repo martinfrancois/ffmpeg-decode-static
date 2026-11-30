@@ -8,6 +8,7 @@
 //! `anim.webp` is the exception, see its entry.
 
 mod mpeg_coefficients;
+mod mpeg_macroblock_syntax;
 mod mpeg_motion;
 mod mpeg_quantiser;
 
@@ -617,12 +618,16 @@ fn main() -> ExitCode {
         "MPEG macroblock quantiser",
         mpeg_quantiser::check(directory),
     );
+    report(
+        "MPEG macroblock syntax",
+        mpeg_macroblock_syntax::check(directory),
+    );
     for sample in SAMPLES {
         report(sample.file, check_sample(directory, sample));
     }
 
     if failures == 0 {
-        println!("all {} checks passed", SAMPLES.len() + 4);
+        println!("all {} checks passed", SAMPLES.len() + 5);
         ExitCode::SUCCESS
     } else {
         println!("{failures} checks failed");
