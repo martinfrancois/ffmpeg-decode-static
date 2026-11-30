@@ -120,6 +120,9 @@ Read the log of a green run too. These warnings are known and stay:
 - MSVC gives about 100 warnings for FFmpeg's own sources per Windows target (C4334, C4113 and a
   few others), and meson warns that MSVC has no `-fvisibility=hidden` when it configures dav1d.
   Neither matters for a static library.
+- The smoke test prints `Warning MVs not available` twice for
+  `samples/mpeg-fields/frame-picture-slice-missing.m2v`. FFmpeg's error concealment says so
+  when it fills in the missing slice of that damaged stream, with and without `explode`.
 
 Any other warning is new: fix it, or add it here with the reason it stays.
 

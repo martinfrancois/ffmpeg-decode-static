@@ -253,6 +253,18 @@ unsupported decoding from damage through the packet/frame API. Other IDCT choice
 transform check. [ADR 0008](docs/adr/0008-refuse-unsafe-mpeg-coefficient-arithmetic.md)
 records the alternatives, exact scope and regression controls.
 
+The series also makes `err_detect=explode` usable for MPEG-2 streams coded as field
+pictures. Before, the decoder returned InvalidData for every pair of fields and
+noticed no field with macroblocks missing. Now the slices of a field picture have
+to decode every macroblock of the field once, in order, and whole streams decode.
+A P field that predicts from a picture before the stream returns InvalidData, and
+the B pictures of an open group that would predict from it are left out. The P
+field of an I frame that predicts from the frame before returns InvalidData too. This
+holds for one decoding thread. With slice threads `explode` still refuses every
+pair of fields.
+[ADR 0011](docs/adr/0011-follow-field-picture-macroblocks.md) records the
+measurements and the limits.
+
 `versions.env` pins the reproducible patch archive digest. `scripts/package-patches.sh`
 creates it with fixed timestamps, ownership and file order. `scripts/apply-patches.sh`
 checks that digest, every patch digest, the source version, and before/after hashes

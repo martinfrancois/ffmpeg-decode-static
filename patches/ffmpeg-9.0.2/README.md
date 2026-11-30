@@ -40,3 +40,20 @@ codec tag, returning InvalidData: dual-prime prediction outside a P picture
 zero, an MPEG-1 DC differential longer than 8 bits, and macroblock stuffing in
 MPEG-2. Lenient recognition, EA TQI and IPU retain their existing behavior.
 ADR0010 in the helper repository records the clauses and the measurements.
+
+The fifth patch makes strict decoding (AV_EF_EXPLODE) usable for MPEG-2 field
+pictures. Error concealment counts a slice of a field picture as two macroblock
+rows, so its count refused every whole pair of fields and proved nothing about a
+field with macroblocks missing. With the patch the decoder follows the macroblocks
+of a field picture itself: its slices must decode every macroblock of the field
+once, in order, or the packet returns InvalidData. So does a packet that ends
+with the header of a field picture and no slice. A P field macroblock predicted
+from the grey picture the decoder makes up for a picture before the stream also
+returns InvalidData. So does a macroblock in the P field of an I frame that
+predicts from the frame before, since such a field may predict from its I field
+only (H.262 7.6.3.5). When that made-up picture is the only one before the B
+pictures of an open group, strict decoding leaves them out, as it already does
+when no picture precedes them. Frame pictures of a whole stream, lenient
+recognition and the VCR2 codec-tag exception retain their existing behavior. With
+slice threads strict decoding refuses every pair of fields, as before. ADR0011 in
+the helper repository records the measurements and the limits.

@@ -1,0 +1,339 @@
+{
+  "top-first.m2v": {
+    "sha256": "8471700d000ecc820ad9cd2d0c0b67dfe80b2df3123d0fa9770582aa5ea2fd5c",
+    "bytes": 1790,
+    "frames": 9,
+    "planes_fnv1a64": "c8bc14bb1f10a025"
+  },
+  "bottom-first.m2v": {
+    "sha256": "b7fb0fff1e831158797d36053b95e44d0ffef181491eea74558ee57c6a48e873",
+    "bytes": 1771,
+    "frames": 9,
+    "planes_fnv1a64": "3a385c0d2b538025"
+  },
+  "top-first-422.m2v": {
+    "sha256": "e6ca1dc26da8537bedc9bf16e2a73882557cf940124b97f6733e180276d24bd4",
+    "bytes": 1913,
+    "frames": 9,
+    "planes_fnv1a64": "b17458edf4461925"
+  },
+  "bottom-first-422.m2v": {
+    "sha256": "32fa036bb844c5def1b7cbc70b0e3e675d5b2c627f0f4a5c4399db71ead288fd",
+    "bytes": 1891,
+    "frames": 9,
+    "planes_fnv1a64": "7b7da35644268625"
+  },
+  "first-frame-two-i-fields.m2v": {
+    "sha256": "607d32f9bafa66b5514099b981dfdb0aa9f893234fb65aef8bc897b3b545637a",
+    "bytes": 1956,
+    "frames": 9,
+    "planes_fnv1a64": "aee83c85aab2db25"
+  },
+  "p-fields.m2v": {
+    "sha256": "85b6d70b5932acb27527853360094e142f1598eba600517f13265eebc913d1ef",
+    "bytes": 1950,
+    "frames": 10,
+    "planes_fnv1a64": "91272a7678cf2625"
+  },
+  "skipped.m2v": {
+    "sha256": "9fcfd96315972334aee18b8826d3c15bc754af395db476261973f4f4e46b8cd8",
+    "bytes": 1989,
+    "frames": 11,
+    "planes_fnv1a64": "a0d6f6cca490d8a5"
+  },
+  "open-group.m2v": {
+    "sha256": "ad838c377bc2d9683ae8813f12f330f2373898e5b1f65b1658070c2b4ca8b933",
+    "bytes": 2464,
+    "frames": 13,
+    "planes_fnv1a64": "7b72df2f96fa5825"
+  },
+  "fields-and-frames.m2v": {
+    "sha256": "fac58ba2b7efd06fa3add640f378afdc38346ebfa7f0449f9aeae736bb3b8591",
+    "bytes": 1703,
+    "frames": 9,
+    "planes_fnv1a64": "5c18dcfefbdc7da5"
+  },
+  "frame-pictures.m2v": {
+    "sha256": "49b70aaa84208768b82575a31e00bddb5b067a2b6d81c0a43a102ab95ca0d549",
+    "bytes": 1741,
+    "frames": 9,
+    "planes_fnv1a64": "9345f2e236008d25"
+  },
+  "16x8.m2v": {
+    "sha256": "7fcb33b69a0a6f4e298b364581ff2b3f502a6cc70b35192195ea7ba728b813c9",
+    "bytes": 1802,
+    "frames": 9,
+    "planes_fnv1a64": "2929ba582905cda5"
+  },
+  "dual-prime.m2v": {
+    "sha256": "1712a6c194550cc5a64c6fa942ca191e0e6e391ff0ba71983f36084b8546fd4f",
+    "bytes": 1965,
+    "frames": 10,
+    "planes_fnv1a64": "846b48d49d46efa5"
+  },
+  "slice-missing-first-field.m2v": {
+    "sha256": "ca1b2ab99179fac4b314eb6ba314453b6eedad9e36b1138661b1617691e6da95",
+    "bytes": 1765,
+    "base": "top-first.m2v",
+    "damage": "slice-missing",
+    "packet": 1,
+    "field": 0,
+    "slice": 2
+  },
+  "slice-missing-second-field.m2v": {
+    "sha256": "a8f878dc33df4fc9bed34e98c7751c089fa00320f93b1bf5228a5452f84dac37",
+    "bytes": 1764,
+    "base": "top-first.m2v",
+    "damage": "slice-missing",
+    "packet": 2,
+    "field": 1,
+    "slice": 1
+  },
+  "slice-missing-last-field.m2v": {
+    "sha256": "8c3c069f883444f200a0856b1e226ce3e8920e21137e5bffaec2a600785caa24",
+    "bytes": 1771,
+    "base": "top-first.m2v",
+    "damage": "slice-missing",
+    "packet": 8,
+    "field": 1,
+    "slice": 2
+  },
+  "no-slices-first-field.m2v": {
+    "sha256": "d224e7b6536a1fb2d224032b88578b58b3018211f0749aaff894985e9e38c2a9",
+    "bytes": 1727,
+    "base": "top-first.m2v",
+    "damage": "no-slices",
+    "packet": 1,
+    "field": 0,
+    "slice": 0
+  },
+  "no-slices-last-field.m2v": {
+    "sha256": "3bf41dc2b336bb023daa7ea53b87df0847df54b72c98d2a05b207456ed8832dc",
+    "bytes": 1721,
+    "base": "top-first.m2v",
+    "damage": "no-slices",
+    "packet": 8,
+    "field": 1,
+    "slice": 0
+  },
+  "slice-cut-first-field.m2v": {
+    "sha256": "b1a214aed0caa92ccef86cb18aebf140c18b1b021c63e34c6612a2f0304a4b9d",
+    "bytes": 1767,
+    "base": "top-first.m2v",
+    "damage": "slice-cut",
+    "packet": 0,
+    "field": 0,
+    "slice": 0
+  },
+  "slice-cut-second-field.m2v": {
+    "sha256": "67ba3abdacb1eba58c68dfe689cebeed88f6f6e57967122879e1a7d4c2baf063",
+    "bytes": 1759,
+    "base": "bottom-first.m2v",
+    "damage": "slice-cut",
+    "packet": 1,
+    "field": 1,
+    "slice": 1
+  },
+  "slice-twice-first-field.m2v": {
+    "sha256": "9f1ee462ba526c0ca27fb119d89aab00b962d83627b66ac557e0aae8a13b82e4",
+    "bytes": 1815,
+    "base": "top-first.m2v",
+    "damage": "slice-twice",
+    "packet": 2,
+    "field": 0,
+    "slice": 1
+  },
+  "slice-twice-second-field.m2v": {
+    "sha256": "dbfd173ea20b12663206a9e1e89adaabcd5adb8c8c4d7496cb8f0c0325dc88f0",
+    "bytes": 1808,
+    "base": "top-first.m2v",
+    "damage": "slice-twice",
+    "packet": 0,
+    "field": 1,
+    "slice": 2
+  },
+  "twice-for-missing-first-field.m2v": {
+    "sha256": "290121878796275c9e9661a821994116ec60f30386f948df063fb0f64bfbe866",
+    "bytes": 1790,
+    "base": "top-first.m2v",
+    "damage": "twice-for-missing",
+    "packet": 1,
+    "field": 0,
+    "slice": 0
+  },
+  "twice-for-missing-second-field.m2v": {
+    "sha256": "365ad674d95f1b4fe5fce72153ad97eed9dbc4769052788a0db28e75795756bc",
+    "bytes": 1771,
+    "base": "bottom-first.m2v",
+    "damage": "twice-for-missing",
+    "packet": 2,
+    "field": 1,
+    "slice": 0
+  },
+  "overlap-first-field.m2v": {
+    "sha256": "7ae925545d5f70d85a0d44c4fea14722116b299d3cfc0648181ffdc17196a718",
+    "bytes": 1818,
+    "base": "top-first.m2v",
+    "damage": "overlap",
+    "packet": 0,
+    "field": 0,
+    "slice": 1
+  },
+  "overlap-second-field.m2v": {
+    "sha256": "57936fea6e1b142d289d53db4b4f2da89709fdfc8887340dbee81c142b9d81c5",
+    "bytes": 1806,
+    "base": "top-first.m2v",
+    "damage": "overlap",
+    "packet": 1,
+    "field": 1,
+    "slice": 0
+  },
+  "overlap-for-cut-first-field.m2v": {
+    "sha256": "a2e2b458d3178b679bf43694fee5ed265cbc4069a8b81e522a9963978ea6cf1f",
+    "bytes": 1796,
+    "base": "top-first.m2v",
+    "damage": "overlap-for-cut",
+    "packet": 2,
+    "field": 0,
+    "slice": 2
+  },
+  "overlap-for-cut-second-field.m2v": {
+    "sha256": "f97d0fd176c888bf6883e2fa1483f35b835616f48091fbac1cd38202455558cb",
+    "bytes": 1919,
+    "base": "top-first-422.m2v",
+    "damage": "overlap-for-cut",
+    "packet": 0,
+    "field": 1,
+    "slice": 1
+  },
+  "frame-picture-slice-missing.m2v": {
+    "sha256": "719f9eb7f2cc71b617723aa2fd86efde1bcec02baf5f8e44802647f0177ef7d8",
+    "bytes": 1724,
+    "base": "frame-pictures.m2v",
+    "damage": "slice-missing",
+    "packet": 1,
+    "field": 0,
+    "slice": 2
+  },
+  "stuffing-in-field.m2v": {
+    "sha256": "70c2befb97f141b1c77a57d2522426624c8871421b3bfa0a0e444de30360083f",
+    "bytes": 1791,
+    "base": "top-first.m2v",
+    "damage": "stuffing",
+    "packet": 1,
+    "field": 0,
+    "slice": 1
+  },
+  "dc-below-zero-in-field.m2v": {
+    "sha256": "76ab7c12c4bc65f835c0653239f2d9e87651d353835e62b6aecdd25bd9c76f38",
+    "bytes": 1792,
+    "base": "top-first.m2v",
+    "damage": "dc-below-zero",
+    "packet": 4,
+    "field": 0,
+    "slice": 0
+  },
+  "field-ends-in-skip.m2v": {
+    "sha256": "6e5f9fc55d6cde4ed3c6b220f2169767ec26b92ae8d4c241d235d43013e3ce3c",
+    "bytes": 1780,
+    "base": "top-first.m2v",
+    "damage": "ends-in-skip",
+    "packet": 5,
+    "field": 1,
+    "slice": 2
+  },
+  "later-group-own-parity.m2v": {
+    "sha256": "50b9c9f0db4459f36c2a20668669a60bbe68605241c2a1df787ef7148981f604",
+    "bytes": 1790,
+    "packet": 4,
+    "frames": 9,
+    "planes_fnv1a64": "078efc05f9f2e2a5"
+  },
+  "later-group-own-parity-skipped.m2v": {
+    "sha256": "84cc87bc1151c353a2b14b3386ebb444962c81e0941894e37c10daec91ed698d",
+    "bytes": 1789,
+    "packet": 4,
+    "frames": 9,
+    "planes_fnv1a64": "078efc05f9f2e2a5"
+  },
+  "later-group-own-parity-after-frame-picture.m2v": {
+    "sha256": "38f4046af58b0f1dec7bb07e787641d39aea8859406b7a6d4edeeffd0b60927a",
+    "bytes": 1738,
+    "packet": 4,
+    "frames": 9,
+    "planes_fnv1a64": "c3ae7a162e7a56a5"
+  },
+  "later-group-16x8-own-parity.m2v": {
+    "sha256": "eb57b1ddd0ebd76297302d93d4308918ddf6a0fe99dd490d892bd0a945fb02f7",
+    "bytes": 1802,
+    "packet": 4,
+    "frames": 9,
+    "planes_fnv1a64": "7094b22afd4a34e5"
+  },
+  "later-group-dual-prime.m2v": {
+    "sha256": "55a4e7d62e358ac5292ae8227be45feaa7dbf2f3dba1300423737cbdf4051a54",
+    "bytes": 1965,
+    "packet": 4,
+    "frames": 10,
+    "planes_fnv1a64": "3ef0524e464a6ba5"
+  },
+  "first-frame-own-parity.m2v": {
+    "sha256": "933bdd7fe288249abf9ada69357c4fac84947060ab95a30e5a1bc8f310a5fa20",
+    "bytes": 1790,
+    "packet": 0,
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "10a05f334fca8ca5"
+  },
+  "first-frame-own-parity-skipped.m2v": {
+    "sha256": "3db5a3850ff1d5fd52cb7d44e3076ed7ddeb66f831b70bd945df2d3807881600",
+    "bytes": 1789,
+    "packet": 0,
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "10a05f334fca8ca5"
+  },
+  "first-frame-own-parity-bottom-first.m2v": {
+    "sha256": "ce290e2e78f4f05a3f15fb7921f58ce7e938cb3b5ab203f907ff87fd79eaceca",
+    "bytes": 1771,
+    "packet": 0,
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "7587c3c104b5f825"
+  },
+  "first-frame-16x8-own-parity.m2v": {
+    "sha256": "9b7155263e9d1ef8385c879b842af65d8e54add5db34d5af3d8e2888e892cffa",
+    "bytes": 1802,
+    "packet": 0,
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "c71374b47a4fd9e5"
+  },
+  "first-frame-dual-prime.m2v": {
+    "sha256": "8574714f80dfbfcf19ba8f656f13259770cd6e6ca623b9f80e81a5a573469bc4",
+    "bytes": 1965,
+    "packet": 0,
+    "frames_with_grey": 10,
+    "planes_fnv1a64_with_grey": "4c0869a0016befa5"
+  },
+  "starts-in-open-group.m2v": {
+    "sha256": "8151c5993acaa149f31e465b4e443194ff66eda293f2d8b9032a65e9b151a6c2",
+    "bytes": 1608,
+    "frames": 7,
+    "planes_fnv1a64": "82462b480fabbc25",
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "a5d4ee4521865fe5"
+  },
+  "starts-in-open-group-two-i-fields.m2v": {
+    "sha256": "7a67c56318504b00d9b8c6644a64ec4c72ad313970824e8857ccfc2702a5b7c9",
+    "bytes": 1669,
+    "frames": 7,
+    "planes_fnv1a64": "c1ccf76009bb3da5",
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "dd1f4d79454ce825"
+  },
+  "starts-in-open-group-frame-pictures.m2v": {
+    "sha256": "d899bc18f08e161eeaa25a0027ed97bdd189115111ff91a0e1063722569fe12d",
+    "bytes": 1403,
+    "frames": 7,
+    "planes_fnv1a64": "21cabb726852df25",
+    "frames_with_grey": 9,
+    "planes_fnv1a64_with_grey": "6b2919b35e63a025"
+  }
+}
