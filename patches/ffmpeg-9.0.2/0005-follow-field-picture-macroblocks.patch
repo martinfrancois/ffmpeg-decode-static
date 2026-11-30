@@ -1,0 +1,227 @@
+--- a/libavcodec/mpeg12dec.c
++++ b/libavcodec/mpeg12dec.c
+@@ -105,6 +105,12 @@
+     int vbv_delay;
+     int64_t bit_rate;
+     int64_t timecode_frame_start;  /*< GOP timecode frame start number, in non drop frame format */
++    /* Modified 2026-11-30: strict decoding follows the macroblocks of a field picture.
++     * One past the last macroblock decoded of the field picture in progress, counted
++     * along the rows of that field, or -1 when no field picture is being followed. */
++    int field_mb_next;
++    /* The picture type of the field coded first in the frame in progress. */
++    int first_field_pict_type;
+ } Mpeg1Context;
+ 
+ /* as H.263, but only 17 codes */
+@@ -1516,6 +1522,57 @@
+ #define DECODE_SLICE_ERROR -1
+ #define DECODE_SLICE_OK     0
+ 
++/* Modified 2026-11-30: strict decoding refuses two predictions of a P field.
++ * A first field reads the frame before for both parities, a second field for its own
++ * parity only (mpv_motion_internal). Dual prime reads both parities. */
++static int mpeg12_p_field_reads_frame_before(const MPVContext *c)
++{
++    const int own_parity = c->picture_structure - 1;
++
++    if (c->first_field)
++        return 1;
++    switch (c->mv_type) {
++    case MV_TYPE_FIELD:
++        return c->field_select[0][0] == own_parity;
++    case MV_TYPE_16X8:
++        return c->field_select[0][0] == own_parity ||
++               c->field_select[0][1] == own_parity;
++    default:
++        return 1;
++    }
++}
++
++/* Strict decoding refuses a macroblock of a P field that reads a frame it must not
++ * read: the grey one the decoder makes up, or the one before an I frame. The first has
++ * the older message and is tested first. Returns 0 or AVERROR_INVALIDDATA. */
++static int mpeg12_check_p_field_prediction(const Mpeg12SliceContext *s)
++{
++    const MPVContext *const c = &s->c;
++    const Mpeg1Context *const s1 = c->avctx->priv_data;
++
++    if (c->pict_type != AV_PICTURE_TYPE_P || c->picture_structure == PICT_FRAME ||
++        c->mb_intra || !mpeg12_strict_checks(s) ||
++        !mpeg12_p_field_reads_frame_before(c))
++        return 0;
++    /* The first frame of a stream can be an I field followed by a P field. No frame
++     * comes before it, and the decoder makes up a grey one. */
++    if (c->last_pic.ptr && c->last_pic.ptr->dummy) {
++        av_log(c->avctx, AV_LOG_ERROR,
++               "P field predicted from a picture before the stream at %d %d\n",
++               c->mb_x, c->mb_y);
++        return AVERROR_INVALIDDATA;
++    }
++    /* H.262 7.6.3.5: the P field of a frame whose first field is an I field predicts
++     * from that I field only. */
++    if (!c->first_field && s1->first_field_pict_type == AV_PICTURE_TYPE_I) {
++        av_log(c->avctx, AV_LOG_ERROR,
++               "P field of an I frame predicted from the frame before at %d %d\n",
++               c->mb_x, c->mb_y);
++        return AVERROR_INVALIDDATA;
++    }
++    return 0;
++}
++
+ /**
+  * Decode a slice.
+  * Mpeg12SliceContext.c.mb_y must be set to the MB row from the startcode.
+@@ -1675,6 +1732,10 @@
+         s->c.dest[1] +=(16 >> lowres) >> s->c.chroma_x_shift;
+         s->c.dest[2] +=(16 >> lowres) >> s->c.chroma_x_shift;
+ 
++        ret = mpeg12_check_p_field_prediction(s);
++        if (ret < 0)
++            return ret;
++
+         ff_mpv_reconstruct_mb(&s->c, s->block);
+ 
+         if (++s->c.mb_x >= s->c.mb_width) {
+@@ -2418,6 +2479,37 @@
+     return 0;
+ }
+ 
++/* Error concealment counts a slice of a field picture as two macroblock rows and
++ * skips its other checks for field pictures, so its count says nothing about them.
++ * Strict decoding of a field picture therefore follows the macroblocks itself: the
++ * slices must decode every macroblock of the field once, in order. Slice threads
++ * and VCR2 keep their existing behavior. */
++static int mpeg12_follows_field_macroblocks(const Mpeg1Context *s)
++{
++    const MPVContext *const s2 = &s->slice.c;
++
++    return s2->picture_structure != PICT_FRAME &&
++           mpeg12_strict_checks(&s->slice) &&
++           !s2->avctx->hwaccel &&
++           !(HAVE_THREADS && (s2->avctx->active_thread_type & FF_THREAD_SLICE));
++}
++
++/* The field picture that was being followed has ended: it must be whole. */
++static int mpeg12_end_field_macroblocks(Mpeg1Context *s)
++{
++    const MPVContext *const s2 = &s->slice.c;
++    const int field_mbs = s2->mb_width * (s2->mb_height >> 1);
++    const int next      = s->field_mb_next;
++
++    s->field_mb_next = -1;
++    if (next >= 0 && next != field_mbs) {
++        av_log(s2->avctx, AV_LOG_ERROR,
++               "field picture ends after %d of %d macroblocks\n", next, field_mbs);
++        return AVERROR_INVALIDDATA;
++    }
++    return 0;
++}
++
+ static int decode_chunks(AVCodecContext *avctx, AVFrame *picture,
+                          int *got_output, const uint8_t *buf, int buf_size)
+ {
+@@ -2428,6 +2520,11 @@
+     int ret, input_size;
+     int last_code = 0, skip_frame = 0;
+     int picture_start_code_seen = 0;
++    /* Whether the picture coding extension of the last picture header was read. */
++    int picture_structure_read = 0;
++
++    /* An error return can leave a field picture half followed. */
++    s->field_mb_next = -1;
+ 
+     for (;;) {
+         /* find next start code */
+@@ -2447,6 +2544,15 @@
+ 
+             if (avctx->err_recognition & AV_EF_EXPLODE && s2->er.error_count)
+                 return AVERROR_INVALIDDATA;
++            ret = mpeg12_end_field_macroblocks(s);
++            if (ret < 0)
++                return ret;
++            /* A field picture whose header ends the packet has no macroblock at all. */
++            if (last_code == PICTURE_START_CODE && picture_structure_read &&
++                buf != avctx->extradata && mpeg12_follows_field_macroblocks(s)) {
++                av_log(avctx, AV_LOG_ERROR, "field picture without slices\n");
++                return AVERROR_INVALIDDATA;
++            }
+ 
+             return FFMAX(0, buf_ptr - buf);
+         }
+@@ -2515,6 +2621,7 @@
+                     s2->pict_type = 0;
+                 s->first_slice = 1;
+                 last_code      = PICTURE_START_CODE;
++                picture_structure_read = 0;
+             } else {
+                 av_log(avctx, AV_LOG_ERROR,
+                        "ignoring pic after %X\n", last_code);
+@@ -2554,6 +2661,7 @@
+                     int ret = mpeg_decode_picture_coding_extension(s, gb);
+                     if (ret < 0)
+                        return ret;
++                    picture_structure_read = 1;
+                 } else {
+                     av_log(avctx, AV_LOG_ERROR,
+                            "ignoring pic cod ext after %X\n", last_code);
+@@ -2606,6 +2714,8 @@
+                     s2->v_edge_pos  = 16 * s2->mb_height;
+                 } else {
+                     s2->first_field ^= 1;
++                    if (s2->first_field)
++                        s->first_field_pict_type = s2->pict_type;
+                     s2->v_edge_pos   = 8 * s2->mb_height;
+                     memset(s2->mbskip_table, 0, s2->mb_stride * s2->mb_height);
+                 }
+@@ -2633,7 +2743,12 @@
+                     return AVERROR_INVALIDDATA;
+                 }
+ 
+-                if (!s2->last_pic.ptr) {
++                /* Modified 2026-11-30: a P field that follows an I field as the first
++                 * frame makes up the picture before the stream (mpeg_field_start), so
++                 * last_pic is set although the stream holds no such picture. Strict
++                 * decoding leaves these B pictures out all the same. */
++                if (!s2->last_pic.ptr ||
++                    (s2->last_pic.ptr->dummy && mpeg12_strict_checks(&s->slice))) {
+                     /* Skip B-frames if we do not have reference frames and
+                      * GOP is not closed. */
+                     if (s2->pict_type == AV_PICTURE_TYPE_B) {
+@@ -2685,8 +2800,18 @@
+                 if (s->first_slice) {
+                     skip_frame     = 0;
+                     s->first_slice = 0;
++                    /* A field picture before this one in the packet must be whole. */
++                    ret = mpeg12_end_field_macroblocks(s);
++                    if (ret < 0)
++                        return ret;
+                     if ((ret = mpeg_field_start(s, buf, buf_size)) < 0)
+                         return ret;
++                    if (mpeg12_follows_field_macroblocks(s)) {
++                        s->field_mb_next = 0;
++                        /* The count of error concealment is not used for this picture. */
++                        atomic_store_explicit(&s2->er.error_count, 0,
++                                              memory_order_relaxed);
++                    }
+                 }
+                 if (!s2->cur_pic.ptr) {
+                     av_log(avctx, AV_LOG_ERROR,
+@@ -2727,6 +2852,18 @@
+                             ff_er_add_slice(&s2->er, s2->resync_mb_x,
+                                             s2->resync_mb_y, s2->mb_x, s2->mb_y,
+                                             ER_AC_ERROR | ER_DC_ERROR | ER_MV_ERROR);
++                    } else if (s->field_mb_next >= 0) {
++                        const int start = s2->resync_mb_x +
++                                          (s2->resync_mb_y >> 1) * s2->mb_width;
++
++                        if (start != s->field_mb_next) {
++                            av_log(avctx, AV_LOG_ERROR,
++                                   "field slice starts at macroblock %d, not %d\n",
++                                   start, s->field_mb_next);
++                            s->field_mb_next = -1;
++                            return AVERROR_INVALIDDATA;
++                        }
++                        s->field_mb_next = s2->mb_x + (s2->mb_y >> 1) * s2->mb_width;
+                     } else {
+                         ff_er_add_slice(&s2->er, s2->resync_mb_x,
+                                         s2->resync_mb_y, s2->mb_x - 1, s2->mb_y,
