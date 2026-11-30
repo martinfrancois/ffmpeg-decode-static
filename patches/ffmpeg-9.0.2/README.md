@@ -32,3 +32,11 @@ read sites under AV_EF_EXPLODE, returning InvalidData. Nonzero scales, lenient
 recognition and the VCR2 codec-tag exception retain their existing behavior.
 No shared block-reader or slice-header policy changes. ADR0009 in the helper
 repository records the normative basis and validation boundaries.
+
+The fourth patch rejects macroblock syntax that the standards forbid and that
+FFmpeg 9.0.2 decodes without an error, under AV_EF_EXPLODE and outside the VCR2
+codec tag, returning InvalidData: dual-prime prediction outside a P picture
+(MPEG-2), a picture whose last macroblocks are skipped, an MPEG-2 intra DC below
+zero, an MPEG-1 DC differential longer than 8 bits, and macroblock stuffing in
+MPEG-2. Lenient recognition, EA TQI and IPU retain their existing behavior.
+ADR0010 in the helper repository records the clauses and the measurements.
