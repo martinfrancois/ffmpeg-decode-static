@@ -3,3 +3,4 @@
 a0793b060a35720fd31bfcc370d3da744bbb0e7119c2ed66893159a2c92fb3a0  0003-reject-zero-macroblock-quantiser.patch
 d52b6ce8df027096a06086e447c7676e493351e998a8936024b1c4a998e4b6f6  0004-reject-forbidden-mpeg-macroblock-syntax.patch
 ce66c23843c5e5095ab8c74ca920a4b69ae5887f8ba19d6471446e9da6366c58  0005-follow-field-picture-macroblocks.patch
+412a246c60e77dfdf22e5d8d4fdd9f91d669d32301eb713b8311ad2f0dbe9a3a  0006-report-h264-frame-num-gaps.patch

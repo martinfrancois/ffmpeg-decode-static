@@ -1,0 +1,112 @@
+--- a/libavcodec/h264dec.h
++++ b/libavcodec/h264dec.h
+@@ -473,6 +473,18 @@
+     int poc_offset;         ///< PicOrderCnt_offset from SMPTE RDD-2006
+ 
+     /**
++     * Modified 2026-12-01: the frame_num check of h264_field_start().
++     * frame_num of the last reference picture in decoding order, the
++     * PrevRefFrameNum of H.264 7.4.3, with the frame_num length and the
++     * gaps_in_frame_num_value_allowed_flag of its SPS. -1 before the first
++     * reference picture, after a flush and after a reference picture that
++     * skip_frame left out.
++     */
++    int prev_ref_frame_num;
++    int prev_ref_log2_max_frame_num;
++    int prev_ref_gaps_allowed;
++
++    /**
+      * memory management control operations buffer.
+      */
+     MMCO mmco[H264_MAX_MMCO_COUNT];
+--- a/libavcodec/h264dec.c
++++ b/libavcodec/h264dec.c
+@@ -302,6 +302,7 @@
+     h->recovery_frame        = -1;
+     h->frame_recovered       = 0;
+     h->poc.prev_frame_num    = -1;
++    h->prev_ref_frame_num    = -1;
+     h->sei.common.frame_packing.arrangement_cancel_flag = -1;
+     h->sei.common.unregistered.x264_build = -1;
+ 
+@@ -457,6 +458,7 @@
+     idr(h);
+ 
+     h->poc.prev_frame_num = -1;
++    h->prev_ref_frame_num = -1;
+     if (h->cur_pic_ptr) {
+         h->cur_pic_ptr->reference = 0;
+         for (j=i=0; h->delayed_pic[i]; i++)
+--- a/libavcodec/h264_picture.c
++++ b/libavcodec/h264_picture.c
+@@ -198,6 +198,9 @@
+             err = ff_h264_execute_ref_pic_marking(h);
+             h->poc.prev_poc_msb = h->poc.poc_msb;
+             h->poc.prev_poc_lsb = h->poc.poc_lsb;
++            h->prev_ref_frame_num          = h->poc.frame_num;
++            h->prev_ref_log2_max_frame_num = h->ps.sps->log2_max_frame_num;
++            h->prev_ref_gaps_allowed       = h->ps.sps->gaps_in_frame_num_allowed_flag;
+         }
+         h->poc.prev_frame_num_offset = h->poc.frame_num_offset;
+         h->poc.prev_frame_num        = h->poc.frame_num;
+--- a/libavcodec/h264_slice.c
++++ b/libavcodec/h264_slice.c
+@@ -421,6 +421,9 @@
+     h->nal_length_size = h1->nal_length_size;
+ 
+     memcpy(&h->poc,        &h1->poc,        sizeof(h->poc));
++    h->prev_ref_frame_num          = h1->prev_ref_frame_num;
++    h->prev_ref_log2_max_frame_num = h1->prev_ref_log2_max_frame_num;
++    h->prev_ref_gaps_allowed       = h1->prev_ref_gaps_allowed;
+ 
+     memcpy(h->short_ref,   h1->short_ref,   sizeof(h->short_ref));
+     memcpy(h->long_ref,    h1->long_ref,    sizeof(h->long_ref));
+@@ -458,6 +461,9 @@
+         err = ff_h264_execute_ref_pic_marking(h);
+         h->poc.prev_poc_msb = h->poc.poc_msb;
+         h->poc.prev_poc_lsb = h->poc.poc_lsb;
++        h->prev_ref_frame_num          = h->poc.frame_num;
++        h->prev_ref_log2_max_frame_num = h->ps.sps->log2_max_frame_num;
++        h->prev_ref_gaps_allowed       = h->ps.sps->gaps_in_frame_num_allowed_flag;
+     }
+     h->poc.prev_frame_num_offset = h->poc.frame_num_offset;
+     h->poc.prev_frame_num        = h->poc.frame_num;
+@@ -1408,6 +1414,27 @@
+ 
+     sps = h->ps.sps;
+ 
++    /* Modified 2026-12-01: report a frame_num gap.
++     * Without gaps_in_frame_num_value_allowed_flag, a picture carries the
++     * frame_num of the last reference picture or the next one (H.264 7.4.3),
++     * else reference frames were lost. The concealment further down compares
++     * with the last picture of any kind, which misses a reference frame lost
++     * after a non-reference picture. Nothing is compared before the first
++     * reference picture, nor across a change of the frame_num length or of
++     * the flag, which H.264 allows only at an IDR picture. */
++    if ((h->avctx->err_recognition & (AV_EF_BITSTREAM | AV_EF_COMPLIANT | AV_EF_EXPLODE)) &&
++        nal->type != H264_NAL_IDR_SLICE && h->prev_ref_frame_num >= 0 &&
++        !sps->gaps_in_frame_num_allowed_flag && !h->prev_ref_gaps_allowed &&
++        sps->log2_max_frame_num == h->prev_ref_log2_max_frame_num &&
++        sl->frame_num != h->prev_ref_frame_num &&
++        sl->frame_num != (h->prev_ref_frame_num + 1) % (1 << sps->log2_max_frame_num)) {
++        av_log(h->avctx, AV_LOG_ERROR,
++               "Frame num gap: frame_num %d after reference frame_num %d\n",
++               sl->frame_num, h->prev_ref_frame_num);
++        if (h->avctx->err_recognition & AV_EF_EXPLODE)
++            return AVERROR_INVALIDDATA;
++    }
++
+     if (sps->bitstream_restriction_flag &&
+         h->avctx->has_b_frames < sps->num_reorder_frames) {
+         h->avctx->has_b_frames = sps->num_reorder_frames;
+@@ -2147,6 +2174,10 @@
+             (h->avctx->skip_frame >= AVDISCARD_NONINTRA && sl->slice_type_nos != AV_PICTURE_TYPE_I) ||
+             (h->avctx->skip_frame >= AVDISCARD_NONKEY && h->nal_unit_type != H264_NAL_IDR_SLICE && h->sei.recovery_point.recovery_frame_cnt < 0) ||
+             h->avctx->skip_frame >= AVDISCARD_ALL) {
++            /* Modified 2026-12-01: the frame_num check of h264_field_start()
++             * starts again after a reference picture it did not see. */
++            if (h->nal_ref_idc)
++                h->prev_ref_frame_num = -1;
+             return 0;
+         }
+     }

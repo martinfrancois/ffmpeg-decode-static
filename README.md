@@ -265,6 +265,15 @@ pair of fields.
 [ADR 0011](docs/adr/0011-follow-field-picture-macroblocks.md) records the
 measurements and the limits.
 
+FFmpeg's H.264 decoder puts in a stand-in frame for a reference frame missing from
+a stream and decodes on without an error. With the series, `err_detect=bitstream`
+or `compliant` makes it log "Frame num gap: frame_num N after reference frame_num
+M" at the error level when a picture's `frame_num` skips the last reference
+picture's, and `explode` makes it return InvalidData. Streams that allow gaps in
+`frame_num` are not checked.
+[ADR 0012](docs/adr/0012-report-h264-frame-num-gaps.md) records the measurements
+and the limits.
+
 `versions.env` pins the reproducible patch archive digest. `scripts/package-patches.sh`
 creates it with fixed timestamps, ownership and file order. `scripts/apply-patches.sh`
 checks that digest, every patch digest, the source version, and before/after hashes

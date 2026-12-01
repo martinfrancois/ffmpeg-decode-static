@@ -7,6 +7,7 @@
 //! `ffmpeg -idct simple -i FILE -map 0:v:0 -fps_mode passthrough -f hash -hash sha256 -`).
 //! `anim.webp` is the exception, see its entry.
 
+mod h264_frame_num_gaps;
 mod mpeg_coefficients;
 mod mpeg_fields;
 mod mpeg_macroblock_syntax;
@@ -624,12 +625,16 @@ fn main() -> ExitCode {
         mpeg_macroblock_syntax::check(directory),
     );
     report("MPEG field pictures", mpeg_fields::check(directory));
+    report(
+        "H.264 frame_num gaps",
+        h264_frame_num_gaps::check(directory),
+    );
     for sample in SAMPLES {
         report(sample.file, check_sample(directory, sample));
     }
 
     if failures == 0 {
-        println!("all {} checks passed", SAMPLES.len() + 6);
+        println!("all {} checks passed", SAMPLES.len() + 7);
         ExitCode::SUCCESS
     } else {
         println!("{failures} checks failed");

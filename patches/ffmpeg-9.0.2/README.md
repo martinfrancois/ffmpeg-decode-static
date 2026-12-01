@@ -57,3 +57,15 @@ when no picture precedes them. Frame pictures of a whole stream, lenient
 recognition and the VCR2 codec-tag exception retain their existing behavior. With
 slice threads strict decoding refuses every pair of fields, as before. ADR0011 in
 the helper repository records the measurements and the limits.
+
+The sixth patch reports a gap in H.264 `frame_num`. Without
+`gaps_in_frame_num_value_allowed_flag`, a picture that is not an IDR picture has to
+carry the `frame_num` of the last reference picture or the next one (H.264 7.4.3).
+The decoder keeps that reference number, with the `frame_num` length and the gaps
+flag of its SPS, and compares each new picture with it. Under AV_EF_BITSTREAM or
+AV_EF_COMPLIANT it logs "Frame num gap: frame_num N after reference frame_num M"
+at the error level and decodes on as before. Under AV_EF_EXPLODE it returns
+InvalidData for the slice. Nothing is compared before the first reference picture,
+at an IDR picture, across a change of the length or of the flag, or after a flush.
+Lenient recognition keeps its behavior. ADR0012 in the helper repository records
+the measurements and the limits.
