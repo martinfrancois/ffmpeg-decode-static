@@ -358,7 +358,7 @@
 
                  ret = slice_end(avctx, picture, got_output);
                  if (ret < 0)
-@@ -2328,7 +2457,9 @@
+@@ -2330,7 +2459,9 @@
                  s2->intra_matrix[0]= 1;
              }
              if (s->slice_count) {
@@ -369,7 +369,7 @@
                  s->slice_count = 0;
              }
              if (last_code == 0 || last_code == SLICE_MIN_START_CODE) {
-@@ -2843,7 +2974,7 @@
+@@ -2845,7 +2976,7 @@
                                                        m->intra_matrix,
                                                        m->intra_scantable.permutated,
                                                        s->m.last_dc, block[n],

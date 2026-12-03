@@ -148,7 +148,7 @@
  
              return FFMAX(0, buf_ptr - buf);
          }
-@@ -2515,6 +2621,7 @@
+@@ -2517,6 +2623,7 @@
                      s2->pict_type = 0;
                  s->first_slice = 1;
                  last_code      = PICTURE_START_CODE;
@@ -156,7 +156,7 @@
              } else {
                  av_log(avctx, AV_LOG_ERROR,
                         "ignoring pic after %X\n", last_code);
-@@ -2554,6 +2661,7 @@
+@@ -2556,6 +2663,7 @@
                      int ret = mpeg_decode_picture_coding_extension(s, gb);
                      if (ret < 0)
                         return ret;
@@ -164,7 +164,7 @@
                  } else {
                      av_log(avctx, AV_LOG_ERROR,
                             "ignoring pic cod ext after %X\n", last_code);
-@@ -2606,6 +2714,8 @@
+@@ -2608,6 +2716,8 @@
                      s2->v_edge_pos  = 16 * s2->mb_height;
                  } else {
                      s2->first_field ^= 1;
@@ -173,7 +173,7 @@
                      s2->v_edge_pos   = 8 * s2->mb_height;
                      memset(s2->mbskip_table, 0, s2->mb_stride * s2->mb_height);
                  }
-@@ -2633,7 +2743,12 @@
+@@ -2635,7 +2745,12 @@
                      return AVERROR_INVALIDDATA;
                  }
  
@@ -187,7 +187,7 @@
                      /* Skip B-frames if we do not have reference frames and
                       * GOP is not closed. */
                      if (s2->pict_type == AV_PICTURE_TYPE_B) {
-@@ -2685,8 +2800,18 @@
+@@ -2687,8 +2802,18 @@
                  if (s->first_slice) {
                      skip_frame     = 0;
                      s->first_slice = 0;
@@ -206,7 +206,7 @@
                  }
                  if (!s2->cur_pic.ptr) {
                      av_log(avctx, AV_LOG_ERROR,
-@@ -2727,6 +2852,18 @@
+@@ -2729,6 +2854,18 @@
                              ff_er_add_slice(&s2->er, s2->resync_mb_x,
                                              s2->resync_mb_y, s2->mb_x, s2->mb_y,
                                              ER_AC_ERROR | ER_DC_ERROR | ER_MV_ERROR);
