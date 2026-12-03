@@ -238,7 +238,7 @@ a pinned version.
 
 ## Maintained MPEG corrections
 
-The FFmpeg 9.0.2 patch series rejects invalid motion VLCs in MPEG-1 and MPEG-2
+The FFmpeg 9.0.3 patch series rejects invalid motion VLCs in MPEG-1 and MPEG-2
 before using the returned vector. With `err_detect=explode`, the decoder returns
 InvalidData instead of producing a predicted picture from the invalid code.
 Valid signed vectors retain the upstream arithmetic.

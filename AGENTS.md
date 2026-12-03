@@ -108,7 +108,8 @@ libraries agree with themselves.
 Read the log of a green run too. These warnings are known and stay:
 
 - FFmpeg's own sources give about 230 compiler warnings per Linux target (`-Wstringop-overflow`,
-  `-Wstack-usage`, `-Wimplicit-fallthrough`, `-Wunused-function`, `-Warray-bounds`). The build
+  `-Wstack-usage`, `-Wimplicit-fallthrough`, `-Wunused-function`, `-Warray-bounds`, and since
+  FFmpeg 9.0.3 `-Wint-in-bool-context` from `FF_PTR_ADD` in `h264dec.c`). The build
   applies the verified MPEG motion-code patch; these pre-existing warnings remain upstream's to fix.
 - `actions/download-artifact` prints Node's `DEP0005` deprecation warning. It comes from the
   action's own code.

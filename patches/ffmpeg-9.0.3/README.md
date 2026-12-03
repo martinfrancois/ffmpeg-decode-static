@@ -1,4 +1,4 @@
-# FFmpeg 9.0.2 modifications
+# FFmpeg 9.0.3 modifications
 
 The upstream source archive remains unchanged. This series modifies
 `libavcodec/mpeg12dec.c` to return an error for invalid MPEG-1/2 motion codes.
@@ -21,10 +21,10 @@ before and after SHA-256 digests of every modified file. Both are checked by
 `scripts/apply-patches.sh` in the helper repository. BUILD-INFO identifies that
 repository revision and records the patch archive digest and build commands.
 
-To reconstruct the modified source, extract the original ffmpeg-9.0.2.tar.xz,
+To reconstruct the modified source, extract the original ffmpeg-9.0.3.tar.xz,
 extract this patch archive into a separate directory, and run the helper's
 `scripts/apply-patches.sh SOURCE_DIRECTORY PATCH_DIRECTORY`. It needs GNU patch,
-GNU tar, xz and a SHA-256 tool. The helper build applies the same series before
+GNU tar, xz, Python 3 and a SHA-256 tool. The helper build applies the same series before
 configuration on every target. No encoder, muxer or hardware interface is added.
 
 The third patch rejects zero macroblock quantiser updates in all three MPEG-1/2
@@ -34,12 +34,13 @@ No shared block-reader or slice-header policy changes. ADR0009 in the helper
 repository records the normative basis and validation boundaries.
 
 The fourth patch rejects macroblock syntax that the standards forbid and that
-FFmpeg 9.0.2 decodes without an error, under AV_EF_EXPLODE and outside the VCR2
+FFmpeg 9.0.2 decoded without an error, under AV_EF_EXPLODE and outside the VCR2
 codec tag, returning InvalidData: dual-prime prediction outside a P picture
 (MPEG-2), a picture whose last macroblocks are skipped, an MPEG-2 intra DC below
 zero, an MPEG-1 DC differential longer than 8 bits, and macroblock stuffing in
 MPEG-2. Lenient recognition, EA TQI and IPU retain their existing behavior.
-ADR0010 in the helper repository records the clauses and the measurements.
+ADR0010 in the helper repository records the clauses and the measurements,
+made on 9.0.2. FFmpeg 9.0.3 changes none of the code they involve.
 
 The fifth patch makes strict decoding (AV_EF_EXPLODE) usable for MPEG-2 field
 pictures. Error concealment counts a slice of a field picture as two macroblock
