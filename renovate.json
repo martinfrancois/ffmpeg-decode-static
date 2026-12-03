@@ -89,6 +89,16 @@
       "automerge": false
     },
     {
+      "description": "FFmpeg ships fixes for memory errors in point releases, mostly without an advisory. A point release opens its pull request on the first run after the tag so it can be checked for them. AGENTS.md says how, and when it may merge before it is seven days old.",
+      "matchDepNames": [
+        "FFmpeg/FFmpeg"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "The crate follows FFmpeg's versions, so a person updates it in the same pull request as FFMPEG_VERSION in versions.env.",
       "matchDepNames": [
         "ffmpeg-next"
