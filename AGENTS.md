@@ -76,6 +76,34 @@ Decide then whether the lists in the script or the configure flags have to chang
 [docs/adr/0001-decode-only-lgpl-configuration.md](docs/adr/0001-decode-only-lgpl-configuration.md)
 if the answer changes what the libraries contain.
 
+### Security fixes in FFmpeg point releases
+
+FFmpeg backports fixes for memory errors to its release branches and ships them in point
+releases, such as 9.0.3. Most of these fixes get no CVE and no advisory that Renovate reads. So
+Renovate opens the pull request for a point release of the pinned FFmpeg line on its first run
+after the tag, without the seven-day wait the other source versions have (`renovate.json`).
+Before you merge it, list the commits between the two tags whose message points at a memory
+error:
+
+```sh
+gh api "repos/FFmpeg/FFmpeg/compare/n9.0.2...n9.0.3?per_page=100&page=1" --jq '.commits[]
+  | select(.commit.message | test("overflow|out.of.(bounds|array)|uninitiali[sz]ed|use.after.free|double.free|invalid (read|write)|null pointer|fuzz"; "i"))
+  | .sha[0:10] + " " + (.commit.message | split("\n")[0])'
+```
+
+`--jq .total_commits` on the same address gives the number of commits; raise `page` until it is
+covered. 9.0.2 to 9.0.3 had 1,004 commits on 11 pages, and the filter kept 507. The filter only
+draws up a short list: it keeps some commits that fix no memory error, such as a speed fix found
+by a fuzzer, and a message can describe a memory error in other words. Read each commit it keeps.
+A subject starts with the part the commit changes, such as `avformat/mov` or `avcodec/hevc`, and
+`gh api repos/FFmpeg/FFmpeg/commits/<sha> --jq '.files[].filename'` lists its files where the
+subject leaves it open. A commit counts when it fixes a memory error in a decoder, demuxer,
+parser or library part that `scripts/build.sh` enables.
+
+If one counts, the release is a security fix: build it now, merge it once the patches, the
+checksum and CI pass, name the commits in the pull request, and tag the release. If none counts,
+merge it only once the release is seven days old, as for dav1d and zlib.
+
 ## Releases
 
 A release is a tag `v<FFmpeg version>-<build number>` on `main`, for example `v9.0.2-1`. The first
