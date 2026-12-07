@@ -39,7 +39,8 @@ include/            FFmpeg headers (libavcodec, libavfilter, libavformat, libavu
 lib/                libavcodec.a, libavfilter.a, libavformat.a, libavutil.a
                     (avcodec.lib and so on in the Windows archives)
 lib/pkgconfig/      pkg-config files that point at the directory they are in
-licenses/           licence texts of FFmpeg, dav1d and zlib, and FFmpeg-NOTICES.txt
+licenses/           licence texts of FFmpeg, dav1d and zlib,
+                    and FFmpeg-NOTICES.txt and dav1d-NOTICES.txt
 patches/            the patches applied to FFmpeg, with the steps to apply them
 ```
 
@@ -181,8 +182,14 @@ their notice go with every copy of a program built from them. `licenses/FFmpeg-N
 the notice of each of these files, of the files based on code under one of them with that code's
 notice from [`notices/`](notices/README.md), and the Independent JPEG Group credit. The build writes it from the files it compiled, and fails if a file
 that names the GPL went into the libraries, unless a person read it and found it under the LGPL
-([why](docs/adr/0013-notices-of-the-ffmpeg-files-under-other-licences.md)). Ship that file with
-your program, as you ship the licence texts.
+([why](docs/adr/0013-notices-of-the-ffmpeg-files-under-other-licences.md)).
+
+dav1d's files name more copyright holders than `licenses/dav1d-COPYING`, and two of them are under
+the ISC licence. `licenses/dav1d-NOTICES.txt` holds the copyright lines of the source files of
+dav1d's `src/` and `include/` under the BSD 2-Clause licence and the notice of each of them under
+the ISC licence, whether or not the build compiled the file. The build writes it, and fails on a dav1d file under other terms
+([why](docs/adr/0014-notices-of-dav1ds-files.md)). Ship both notices files with your program, as you
+ship the licence texts.
 
 If you ship a program that links these libraries, the LGPL asks you to let your users replace the
 FFmpeg part. Three things make that possible:

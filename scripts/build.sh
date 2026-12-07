@@ -493,6 +493,9 @@ cp "$src/zlib-$ZLIB_VERSION/LICENSE" "$pkg/licenses/zlib-LICENSE"
 # is not in its list of files a person read
 # (docs/adr/0013-notices-of-the-ffmpeg-files-under-other-licences.md).
 "$python" "$REPO_ROOT/scripts/ffmpeg-notices.py" "$ffmpeg_src" "$pkg/licenses/FFmpeg-NOTICES.txt"
+# The copyright lines and notices of dav1d's files that dav1d-COPYING does not
+# hold (docs/adr/0014-notices-of-dav1ds-files.md).
+"$python" "$REPO_ROOT/scripts/dav1d-notices.py" "$src/dav1d-$DAV1D_VERSION" "$pkg/licenses/dav1d-NOTICES.txt"
 
 {
     cat <<EOF
