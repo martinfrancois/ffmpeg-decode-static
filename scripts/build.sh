@@ -488,6 +488,11 @@ cp "$ffmpeg_src/COPYING.LGPLv2.1" "$pkg/licenses/FFmpeg-COPYING.LGPLv2.1"
 cp "$ffmpeg_src/LICENSE.md" "$pkg/licenses/FFmpeg-LICENSE.md"
 cp "$src/dav1d-$DAV1D_VERSION/COPYING" "$pkg/licenses/dav1d-COPYING"
 cp "$src/zlib-$ZLIB_VERSION/LICENSE" "$pkg/licenses/zlib-LICENSE"
+# The notices of the FFmpeg files under permissive licences, read from what the
+# build compiled. It fails if a file that names the GPL went into the build and
+# is not in its list of files a person read
+# (docs/adr/0013-notices-of-the-ffmpeg-files-under-other-licences.md).
+"$python" "$REPO_ROOT/scripts/ffmpeg-notices.py" "$ffmpeg_src" "$pkg/licenses/FFmpeg-NOTICES.txt"
 
 {
     cat <<EOF

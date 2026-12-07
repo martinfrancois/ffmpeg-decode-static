@@ -44,6 +44,7 @@ jobs:
       - name: Verify patch packaging and refusal checks
         run: |
           python3 tests/patch-archive.py
+          python3 tests/ffmpeg-notices.py
           . versions.env
           bash tests/patches.sh "sources/ffmpeg-$FFMPEG_VERSION.tar.xz"
           bash tests/release-patches.sh sources

@@ -7,7 +7,9 @@ before changing what it decided, and add one when you make a choice the code can
 
 ## Layout
 
-- `versions.env` is the only place a version, checksum or container image is pinned.
+- `versions.env` is the only place a version, checksum or container image is pinned. The one
+  exception is `REVIEWED` in `scripts/ffmpeg-notices.py`, which pins the text of FFmpeg files a
+  person read, not a download.
 - `scripts/build.sh` builds one target on the machine it runs on. `scripts/build-linux.sh` runs it
   in the pinned container. `scripts/lib.sh` holds what the scripts share, including the list of
   targets. A new target needs an entry there and one in the workflow's build matrix.

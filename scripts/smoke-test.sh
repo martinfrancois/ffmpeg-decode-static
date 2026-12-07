@@ -32,9 +32,28 @@ rm -rf "${work:?}/ffmpeg" "${work:?}/target"
 mkdir "$work/ffmpeg"
 gnu_tar -xf "$archive" -C "$work/ffmpeg"
 
-for entry in BUILD-INFO include lib/pkgconfig licenses/FFmpeg-COPYING.LGPLv2.1 licenses/dav1d-COPYING licenses/zlib-LICENSE; do
+for entry in BUILD-INFO include lib/pkgconfig licenses/FFmpeg-COPYING.LGPLv2.1 licenses/FFmpeg-NOTICES.txt licenses/dav1d-COPYING licenses/zlib-LICENSE; do
     [ -e "$work/ffmpeg/$entry" ] || die "the archive has no $entry"
 done
+# Every build compiles libavutil/mathematics.c, with a Boost grant at line 234,
+# and libavcodec/jrevdct.c, under the IJG licence. A notices file without the
+# whole grant in the section of mathematics.c, or without the IJG credit before
+# the first section, was written wrong. grep reads to the end, so that awk
+# never writes into a closed pipe.
+notices="$work/ffmpeg/licenses/FFmpeg-NOTICES.txt"
+# The lines after the heading, up to the underline of the next one.
+mathematics=$(awk -v name=libavutil/mathematics.c '
+    $0 == name { inside = 1; next }
+    inside && /^-+$/ && text { exit }
+    inside { if (NF) text = 1; print }' "$notices")
+for line in 'Permission is hereby granted, free of charge, to any person or organization' \
+    'DEALINGS IN THE SOFTWARE.'; do
+    printf '%s\n' "$mathematics" | grep -F -e "$line" >/dev/null ||
+        die "licenses/FFmpeg-NOTICES.txt lacks the line of the Boost grant of libavutil/mathematics.c: $line"
+done
+awk '/^-+$/ { exit } { print }' "$notices" |
+    grep -xF 'This software is based in part on the work of the Independent JPEG Group.' >/dev/null ||
+    die "licenses/FFmpeg-NOTICES.txt lacks the Independent JPEG Group credit"
 
 verify_patch_directory "$work/ffmpeg/patches"
 verify_embedded_patches "$archive"
