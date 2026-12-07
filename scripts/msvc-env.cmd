@@ -33,6 +33,11 @@ if not defined VSINSTALL (
 )
 call "%VSINSTALL%\VC\Auxiliary\Build\vcvarsall.bat" x64 || exit /b 1
 
+rem English compiler messages: FFmpeg's dependency rule reads the English
+rem "including file" lines of cl /showIncludes, and scripts/ffmpeg-notices.py
+rem reads the files they name.
+set VSLANG=1033
+
 rem Hands the MSVC environment to bash and keeps bash in this directory.
 set MSYSTEM=MSYS
 set MSYS2_PATH_TYPE=inherit

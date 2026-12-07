@@ -39,7 +39,8 @@ include/            FFmpeg headers (libavcodec, libavfilter, libavformat, libavu
 lib/                libavcodec.a, libavfilter.a, libavformat.a, libavutil.a
                     (avcodec.lib and so on in the Windows archives)
 lib/pkgconfig/      pkg-config files that point at the directory they are in
-licenses/           licence texts of FFmpeg, dav1d and zlib
+licenses/           licence texts of FFmpeg, dav1d and zlib, and FFmpeg-NOTICES.txt
+patches/            the patches applied to FFmpeg, with the steps to apply them
 ```
 
 `libavcodec.a` (`avcodec.lib` on Windows) also holds dav1d and zlib, so those four libraries are
@@ -80,9 +81,10 @@ the exact container images and the oldest macOS.
 | GPL and nonfree parts | off | the libraries stay LGPL-2.1-or-later |
 | FFmpeg's GPL AArch64 code for AC-3 and CRC | patched out | it would put the AArch64 libraries under the GPL ([why](docs/adr/0012-keep-gpl-aarch64-code-out-of-the-lgpl-build.md)) |
 
-The build fails if FFmpeg reports any licence other than "LGPL version 2.1 or later", if an
-encoder, muxer, device or hardware accelerator gets enabled, or if one of the formats below goes
-missing. [docs/adr/0001-decode-only-lgpl-configuration.md](docs/adr/0001-decode-only-lgpl-configuration.md)
+The build fails if FFmpeg reports any licence other than "LGPL version 2.1 or later", if a file
+that names the GPL went into the libraries without a person having read it, if an encoder,
+muxer, device or hardware accelerator gets enabled, or if one of the formats below goes missing.
+[docs/adr/0001-decode-only-lgpl-configuration.md](docs/adr/0001-decode-only-lgpl-configuration.md)
 has the details.
 
 CI decodes a sample of each of these on every target and compares frame count, size, pixel format,
@@ -172,6 +174,15 @@ The scripts in this repository are under the [MIT licence](LICENSE).
 The libraries they produce are a different matter. FFmpeg is licensed under the GNU Lesser General
 Public License, version 2.1 or later. dav1d is under the BSD 2-Clause licence and zlib under the
 zlib licence. Every archive carries the three licence texts in `licenses/`.
+
+Some FFmpeg files that go into the libraries are under the MIT, ISC, BSD, zlib, Boost or
+Independent JPEG Group licence, alone or for part of the file, and most of those licences ask that
+their notice go with every copy of a program built from them. `licenses/FFmpeg-NOTICES.txt` holds
+the notice of each of these files, of the files based on code under one of them with that code's
+notice from [`notices/`](notices/README.md), and the Independent JPEG Group credit. The build writes it from the files it compiled, and fails if a file
+that names the GPL went into the libraries, unless a person read it and found it under the LGPL
+([why](docs/adr/0013-notices-of-the-ffmpeg-files-under-other-licences.md)). Ship that file with
+your program, as you ship the licence texts.
 
 If you ship a program that links these libraries, the LGPL asks you to let your users replace the
 FFmpeg part. Three things make that possible:
