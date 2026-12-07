@@ -78,6 +78,7 @@ the exact container images and the oldest macOS.
 | iconv, bzip2, lzma and every other system library | off | the result must not depend on what the build machine has |
 | The `ffmpeg`, `ffprobe` and `ffplay` programs | not built | this is a library build |
 | GPL and nonfree parts | off | the libraries stay LGPL-2.1-or-later |
+| FFmpeg's GPL AArch64 code for AC-3 and CRC | patched out | it would put the AArch64 libraries under the GPL ([why](docs/adr/0012-keep-gpl-aarch64-code-out-of-the-lgpl-build.md)) |
 
 The build fails if FFmpeg reports any licence other than "LGPL version 2.1 or later", if an
 encoder, muxer, device or hardware accelerator gets enabled, or if one of the formats below goes
@@ -264,6 +265,11 @@ holds for one decoding thread. With slice threads `explode` still refuses every
 pair of fields.
 [ADR 0011](docs/adr/0011-follow-field-picture-macroblocks.md) records the
 measurements and the limits.
+
+One more patch is about the licence, not MPEG: FFmpeg 9.0.3 compiles three files under the GPL
+into the AArch64 builds, and the series builds them only under `--enable-gpl`, so the AArch64
+libraries use FFmpeg's C code for AC-3 DSP and CRCs instead
+([ADR 0012](docs/adr/0012-keep-gpl-aarch64-code-out-of-the-lgpl-build.md)).
 
 `versions.env` pins the reproducible patch archive digest. `scripts/package-patches.sh`
 creates it with fixed timestamps, ownership and file order. `scripts/apply-patches.sh`

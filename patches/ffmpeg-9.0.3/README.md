@@ -58,3 +58,13 @@ when no picture precedes them. Frame pictures of a whole stream, lenient
 recognition and the VCR2 codec-tag exception retain their existing behavior. With
 slice threads strict decoding refuses every pair of fields, as before. ADR0011 in
 the helper repository records the measurements and the limits.
+
+The sixth patch keeps three AArch64 files under the GPL, version 2 or later,
+out of a build without --enable-gpl: libavcodec/aarch64/ac3dsp_init_aarch64.c,
+libavcodec/aarch64/ac3dsp_neon.S and libavutil/aarch64/crc.S. FFmpeg 9.0.3
+compiles them into AArch64 builds with the AC-3 DSP, NEON and ARMv8 enabled,
+as this build has, so its LGPL libraries held GPL code.
+With the patch their objects are built only under --enable-gpl, in the way
+libavcodec/x86/Makefile already does for its GPL files, and the AC-3 DSP and
+the CRC functions use FFmpeg's C code instead. Other architectures do not
+change. ADR0012 in the helper repository records the finding.
