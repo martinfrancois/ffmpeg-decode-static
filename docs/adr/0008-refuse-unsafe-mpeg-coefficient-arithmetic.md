@@ -28,6 +28,9 @@ when reconstruction exceeds that transform's arithmetic range. The helper must
 expose that error without relying on log messages or requiring consumers to
 parse macroblocks again.
 
+[seizurecheck issue 377](https://github.com/martinfrancois/seizurecheck/issues/377) says why
+seizurecheck needs this patch and tracks offering it to FFmpeg.
+
 ## Considered Options
 
 * Saturation plus an existing reference or floating-point IDCT

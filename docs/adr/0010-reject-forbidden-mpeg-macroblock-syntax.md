@@ -31,6 +31,9 @@ the other four, and for dual prime in one direction, the two decoders gave the s
 every stream of `samples/mpeg-macroblock-syntax` that this patch is the first to refuse. Those
 streams are forbidden all the same, and no clause says what a decoder shows for them.
 
+[seizurecheck issue 379](https://github.com/martinfrancois/seizurecheck/issues/379) says why
+seizurecheck needs this patch and tracks offering it to FFmpeg.
+
 ## Considered Options
 
 * Check the five read sites under the strict policy of patches 0002 and 0003

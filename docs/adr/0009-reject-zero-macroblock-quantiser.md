@@ -29,6 +29,9 @@ Table 7-6 excludes code zero for both linear and nonlinear scale mappings.
 This decision follows those syntax and semantic constraints, not an inference
 from FFmpeg's existing slice check.
 
+[seizurecheck issue 378](https://github.com/martinfrancois/seizurecheck/issues/378) says why
+seizurecheck needs this patch and tracks offering it to FFmpeg.
+
 ## Considered Options
 
 * Check the three production macroblock reads under the established strict policy

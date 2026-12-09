@@ -15,6 +15,9 @@ value without checking it. Damaged frame-coded MPEG-1 and MPEG-2 B pictures
 therefore decode without an error even with `err_detect=explode`. A small
 correction is available at the decoder boundary, without another parser.
 
+[seizurecheck issue 376](https://github.com/martinfrancois/seizurecheck/issues/376) says why
+seizurecheck needs this patch and tracks offering it to FFmpeg.
+
 ## Considered Options
 
 * Keep the upstream decoder unchanged

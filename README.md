@@ -9,6 +9,10 @@ with no FFmpeg installed next to it. GitHub Actions builds every target on its o
 and runs a Rust test program against the result. A release is published only when every target
 passed.
 
+The builds are made for [seizurecheck](https://github.com/martinfrancois/seizurecheck), a
+command-line tool that gives a video file a pass or a fail against each published photosensitive
+epilepsy standard.
+
 ## Download
 
 Each [release](https://github.com/martinfrancois/ffmpeg-decode-static/releases) has one archive
