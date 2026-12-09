@@ -50,6 +50,9 @@ picture counts as one, so the B pictures before the next reference frame are
 decoded from grey and shown. Such a stream gives 9 frames where the same stream
 with two I fields or with frame pictures gives 7.
 
+[seizurecheck issue 380](https://github.com/martinfrancois/seizurecheck/issues/380) says why
+seizurecheck needs this patch and tracks offering it to FFmpeg.
+
 ## Considered Options
 
 * Correct the count inside `error_resilience.c`

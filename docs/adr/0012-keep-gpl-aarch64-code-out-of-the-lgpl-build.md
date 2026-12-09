@@ -29,6 +29,9 @@ defined. A program that links them is no longer only under the LGPL. That breaks
 driver of [ADR 0001](0001-decode-only-lgpl-configuration.md). On x86_64, `libavcodec/x86/Makefile`
 already builds its GPL files only under `--enable-gpl` (`ifdef CONFIG_GPL`).
 
+[seizurecheck issue 499](https://github.com/martinfrancois/seizurecheck/issues/499) says why
+seizurecheck needs this patch and tracks offering it to FFmpeg.
+
 How does the AArch64 build leave these files out?
 
 ## Decision Drivers
