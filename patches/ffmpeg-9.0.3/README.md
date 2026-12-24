@@ -68,3 +68,10 @@ With the patch their objects are built only under --enable-gpl, in the way
 libavcodec/x86/Makefile already does for its GPL files, and the AC-3 DSP and
 the CRC functions use FFmpeg's C code instead. Other architectures do not
 change. ADR0012 in the helper repository records the finding.
+
+The seventh patch makes the C code of the 10-bit simple IDCT saturate the output
+of its row pass at 16 bits, as the x86 code does. Before, a value a little above
+the top of the range wrapped around, and the sample came out as 0 and not as
+1023. Only code without x86 assembly decodes differently, such as every AArch64
+build. The other variants of the transform have at least about twice the headroom
+and are unchanged. ADR0015 in the helper repository records the measurements.

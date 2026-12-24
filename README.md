@@ -115,7 +115,7 @@ decoder:
 | FFV1 | Matroska | 12 bit |
 | MPEG-2 | MPEG-TS | interlaced, also run through `bwdif` and `yadif` |
 | MPEG-4 Part 2, Motion JPEG | AVI | |
-| DNxHR | MXF | |
+| DNxHR | MXF | 8 bit, and 10 bit with white next to black ([why](docs/adr/0015-saturate-the-row-pass-of-the-10-bit-idct.md)) |
 | GIF, APNG, animated WebP | their own | |
 
 FFmpeg decodes animated WebP since version 9.0, so it works here.
@@ -301,6 +301,10 @@ One more patch is about the licence, not MPEG: FFmpeg 9.0.3 compiles three files
 into the AArch64 builds, and the series builds them only under `--enable-gpl`, so the AArch64
 libraries use FFmpeg's C code for AC-3 DSP and CRCs instead
 ([ADR 0012](docs/adr/0012-keep-gpl-aarch64-code-out-of-the-lgpl-build.md)).
+
+The last patch makes FFmpeg's C code for 10-bit DNxHD and DNxHR saturate as its x86 code does.
+Without it, white next to black can decode as black on AArch64
+([ADR 0015](docs/adr/0015-saturate-the-row-pass-of-the-10-bit-idct.md)).
 
 `versions.env` pins the reproducible patch archive digest. `scripts/package-patches.sh`
 creates it with fixed timestamps, ownership and file order. `scripts/apply-patches.sh`
