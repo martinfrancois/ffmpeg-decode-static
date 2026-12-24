@@ -180,6 +180,9 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # Both are for the attestation: the signing identity and the record.
+      id-token: write
+      attestations: write
     env:
       TAG: ${{ github.ref_name }}
     steps:
@@ -201,6 +204,13 @@ jobs:
           merge-multiple: true
       - name: Check the files, write the checksums and the release notes
         run: scripts/release.sh "$TAG" >dist/release-notes.md
+      # With "gh attestation verify", a program that pins a release can check that
+      # the files come from this workflow. This step comes before publishing, so
+      # that no release exists without an attestation.
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/release/*
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

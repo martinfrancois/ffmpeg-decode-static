@@ -33,6 +33,15 @@ the SHA-256 of your file with `shasum -a 256 <file>` on macOS or `Get-FileHash <
 PowerShell, and compare it with the file's `SHA256` line in `checksums.txt`. PowerShell prints
 the same digits in upper case.
 
+The checksums show that a file is whole. Releases after `v9.0.3-3` also carry an attestation, which
+shows that this repository's workflow published the file for that tag:
+
+```sh
+gh attestation verify <file> --repo martinfrancois/ffmpeg-decode-static \
+    --signer-workflow martinfrancois/ffmpeg-decode-static/.github/workflows/build.yml \
+    --source-ref refs/tags/<tag>
+```
+
 ## What an archive holds
 
 Each target has one archive, `ffmpeg-decode-static-<target>.tar.xz`:

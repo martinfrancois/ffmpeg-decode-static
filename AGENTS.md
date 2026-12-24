@@ -118,12 +118,13 @@ git tag v9.0.2-2 && git push origin v9.0.2-2
 ```
 
 The tag starts the workflow. It builds and smoke-tests every target again, and the `release` job
-then attaches the archives, the source archives and `checksums.txt` to a new GitHub release. The
-job fails if the tag is not on `main`, does not fit `FFMPEG_VERSION`, or the files are not exactly
-the expected ones. When it fails, no release is published. Rerun the job if the cause was outside
-the repository or the tagged commit has reached `main` since, and delete the draft release first
-if the job left one. A tag is not moved or reused: if the cause is in the repository or a
-published release is wrong, fix `main` and tag the next build number.
+then attests that this workflow published the archives, the source archives and `checksums.txt`
+for that tag, and attaches them to a new GitHub release. [README.md](README.md) has the command that
+checks a downloaded file. The job fails if the tag is not on `main`, does not fit `FFMPEG_VERSION`,
+or the files are not exactly the expected ones. When it fails, no release is published. Rerun the
+job if the cause was outside the repository or the tagged commit has reached `main` since, and
+delete the draft release first if the job left one. A tag is not moved or reused: if the cause is in
+the repository or a published release is wrong, fix `main` and tag the next build number.
 
 ## Samples
 
