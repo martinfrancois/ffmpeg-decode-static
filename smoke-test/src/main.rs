@@ -249,6 +249,22 @@ const SAMPLES: &[Sample] = &[
         interlaced: false,
         sha256: "c44087a798e30266b7f2e6507895da8c6ad2824ef8b5bbae328f944d078e605a",
     },
+    // White that the coarse quantisation pushes above the 10-bit range. Read
+    // the hash on x86-64 with FFmpeg 9.0.3, 9.1 or newer. Older versions use the
+    // wrong weight tables for DNxHR HQX, and the C code of an FFmpeg without
+    // patch 0007 turns such samples black.
+    Sample {
+        file: "dnxhr-10bit-overshoot.mxf",
+        decoder: "dnxhd",
+        width: 256,
+        height: 120,
+        pixel: Pixel::YUV422P10LE,
+        time_base: (1, 25),
+        timestamps: &[0],
+        colour: BT709,
+        interlaced: false,
+        sha256: "64657151c6f739d2bf740f20b25b21771fcdfb2b3318a81b6f6395c888345302",
+    },
     Sample::progressive(
         "anim.gif",
         "gif",

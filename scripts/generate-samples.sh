@@ -6,15 +6,16 @@
 #        scripts/generate-samples.sh --container   runs in the pinned Alpine
 #                                                  image with its ffmpeg package
 #
-# The committed files came from the --container form. Another FFmpeg version
-# gives other bytes, and may give other timestamps. When Alpine no longer has
-# the version below, change it here, and check the expectations in
+# The committed files came from the --container form, dnxhr-10bit-overshoot.mxf
+# with FFmpeg 9.1 and the others with 8.1.3, which Alpine no longer has. Another
+# FFmpeg version gives other bytes, and may give other timestamps. When Alpine no
+# longer has the version below, change it here, and check the expectations in
 # smoke-test/src/main.rs after regenerating.
 set -euo pipefail
 
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-alpine_ffmpeg_version=8.1.3
+alpine_ffmpeg_version=9.1
 
 if [ "${1:-}" = "--container" ]; then
     # shellcheck disable=SC2016 # $1 is for the shell inside the container
@@ -82,6 +83,16 @@ encode mpeg4.avi -vf format=yuv420p -c:v mpeg4 -q:v 8
 
 # DNxHR LB in MXF. The encoder takes nothing smaller than 256x120.
 SIZE=256x128 FRAMES=2 encode dnxhr.mxf -vf "format=yuv422p,$bt709" -c:v dnxhd -profile:v dnxhr_lb
+
+# DNxHR HQX in MXF, 10 bit. The left half is a pattern that takes many bits, so
+# the encoder quantises coarsely. The right half has upright white and black
+# stripes, and the coarse steps push some of their white above the 10-bit range
+# (docs/adr/0015-saturate-the-row-pass-of-the-10-bit-idct.md).
+pattern="mod(X*X*Y+X*37+Y*Y*11+floor(X*Y/3)*13\\,1024)"
+stripes="1023*gt(mod(X+floor(Y/8)\\,16)\\,5)"
+SIZE=256x120 FRAMES=1 encode dnxhr-10bit-overshoot.mxf \
+    -vf "format=yuv422p10le,geq=lum=if(lt(X\\,128)\\,$pattern\\,$stripes):cb=512:cr=512,$bt709" \
+    -c:v dnxhd -profile:v dnxhr_hqx
 
 # Animated images, ten frames per second.
 RATE=10 encode anim.gif -c:v gif

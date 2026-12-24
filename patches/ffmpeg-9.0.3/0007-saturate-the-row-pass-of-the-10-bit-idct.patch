@@ -1,0 +1,74 @@
+--- a/libavcodec/simple_idct_template.c
++++ b/libavcodec/simple_idct_template.c
+@@ -42,6 +42,7 @@
+ #undef DC_SHIFT
+ #undef MUL
+ #undef MAC
++#undef ROW_CLIP
+ 
+ #if BIT_DEPTH == 8
+ 
+@@ -83,6 +84,11 @@
+ #define ROW_SHIFT 12
+ #define COL_SHIFT 19
+ #define DC_SHIFT  2
++/* Modified 2026-12-24: a sample is about 1/32 of the row pass's output here, so
++ * the 1023 at the top of the range already needs 32736 of the 32767 that fit
++ * into 16 bits. An overshoot at a sharp edge must saturate, as it does in the
++ * x86 code, and not wrap around to a negative number. */
++#define ROW_CLIP(x) av_clip_int16(x)
+ #   endif
+ 
+ # else
+@@ -108,6 +114,10 @@
+ 
+ #endif
+ 
++#ifndef ROW_CLIP
++#define ROW_CLIP(x) (x)
++#endif
++
+ #ifdef EXTRA_SHIFT
+ static inline void FUNC(idctRowCondDC_extrashift)(int16_t *row, int extra_shift)
+ #else
+@@ -123,7 +133,7 @@
+     if (((AV_RN64A(row) & ~ROW0_MASK) | AV_RN64A(row+4)) == 0) {
+         uint64_t temp;
+         if (DC_SHIFT - extra_shift >= 0) {
+-            temp = (row[0] * (1 << (DC_SHIFT - extra_shift))) & 0xffff;
++            temp = ROW_CLIP(row[0] * (1 << (DC_SHIFT - extra_shift))) & 0xffff;
+         } else {
+             temp = ((row[0] + (1<<(extra_shift - DC_SHIFT-1))) >> (extra_shift - DC_SHIFT)) & 0xffff;
+         }
+@@ -140,7 +150,7 @@
+           row[1])) {
+         uint32_t temp;
+         if (DC_SHIFT - extra_shift >= 0) {
+-            temp = (row[0] * (1 << (DC_SHIFT - extra_shift))) & 0xffff;
++            temp = ROW_CLIP(row[0] * (1 << (DC_SHIFT - extra_shift))) & 0xffff;
+         } else {
+             temp = ((row[0] + (1<<(extra_shift - DC_SHIFT-1))) >> (extra_shift - DC_SHIFT)) & 0xffff;
+         }
+@@ -196,14 +206,14 @@
+         MAC(b3, -W1, row[7]);
+     }
+ 
+-    row[0] = (int)(a0 + b0) >> (ROW_SHIFT + extra_shift);
+-    row[7] = (int)(a0 - b0) >> (ROW_SHIFT + extra_shift);
+-    row[1] = (int)(a1 + b1) >> (ROW_SHIFT + extra_shift);
+-    row[6] = (int)(a1 - b1) >> (ROW_SHIFT + extra_shift);
+-    row[2] = (int)(a2 + b2) >> (ROW_SHIFT + extra_shift);
+-    row[5] = (int)(a2 - b2) >> (ROW_SHIFT + extra_shift);
+-    row[3] = (int)(a3 + b3) >> (ROW_SHIFT + extra_shift);
+-    row[4] = (int)(a3 - b3) >> (ROW_SHIFT + extra_shift);
++    row[0] = ROW_CLIP((int)(a0 + b0) >> (ROW_SHIFT + extra_shift));
++    row[7] = ROW_CLIP((int)(a0 - b0) >> (ROW_SHIFT + extra_shift));
++    row[1] = ROW_CLIP((int)(a1 + b1) >> (ROW_SHIFT + extra_shift));
++    row[6] = ROW_CLIP((int)(a1 - b1) >> (ROW_SHIFT + extra_shift));
++    row[2] = ROW_CLIP((int)(a2 + b2) >> (ROW_SHIFT + extra_shift));
++    row[5] = ROW_CLIP((int)(a2 - b2) >> (ROW_SHIFT + extra_shift));
++    row[3] = ROW_CLIP((int)(a3 + b3) >> (ROW_SHIFT + extra_shift));
++    row[4] = ROW_CLIP((int)(a3 - b3) >> (ROW_SHIFT + extra_shift));
+ }
+ 
+ #define IDCT_COLS do {                                  \
