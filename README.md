@@ -302,9 +302,13 @@ into the AArch64 builds, and the series builds them only under `--enable-gpl`, s
 libraries use FFmpeg's C code for AC-3 DSP and CRCs instead
 ([ADR 0012](docs/adr/0012-keep-gpl-aarch64-code-out-of-the-lgpl-build.md)).
 
-The last patch makes FFmpeg's C code for 10-bit DNxHD and DNxHR saturate as its x86 code does.
+Another patch makes FFmpeg's C code for 10-bit DNxHD and DNxHR saturate as its x86 code does.
 Without it, white next to black can decode as black on AArch64
 ([ADR 0015](docs/adr/0015-saturate-the-row-pass-of-the-10-bit-idct.md)).
+
+One patch is a fix from FFmpeg's development branch that no release has yet. Without it, a transport
+stream that turns its video into H.264 in its last packet ends the program that reads it
+([ADR 0016](docs/adr/0016-update-codec-contexts-at-the-end-of-a-file.md)).
 
 `versions.env` pins the reproducible patch archive digest. `scripts/package-patches.sh`
 creates it with fixed timestamps, ownership and file order. `scripts/apply-patches.sh`
