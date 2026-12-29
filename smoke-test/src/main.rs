@@ -536,6 +536,18 @@ fn check_sample(directory: &Path, sample: &Sample) -> Check {
     Ok(())
 }
 
+/// Reads a transport stream whose last packet turns its MPEG-2 video into H.264. Without patch 0008
+/// a failed assertion in FFmpeg ends this program (docs/adr/0016-update-codec-contexts-at-the-end-of-a-file.md).
+fn check_codec_change_at_the_end(directory: &Path) -> Check {
+    let mut input = format::input(&directory.join("mpegts-codec-change/mpeg2-then-h264.ts"))
+        .map_err(ffmpeg_error("open"))?;
+    let codec = input.streams().next().ok_or("no stream")?.parameters().id();
+    expect_eq("codec", codec, codec::Id::H264)?;
+    // The end of the file, not the number of packets, is what this reads for.
+    input.packets().for_each(drop);
+    Ok(())
+}
+
 /// Counts what one of FFmpeg's `av_*_iterate` functions yields.
 fn count_registered<T>(
     iterate: unsafe extern "C" fn(*mut *mut std::ffi::c_void) -> *const T,
@@ -640,12 +652,16 @@ fn main() -> ExitCode {
         mpeg_macroblock_syntax::check(directory),
     );
     report("MPEG field pictures", mpeg_fields::check(directory));
+    report(
+        "codec change at the end of a file",
+        check_codec_change_at_the_end(directory),
+    );
     for sample in SAMPLES {
         report(sample.file, check_sample(directory, sample));
     }
 
     if failures == 0 {
-        println!("all {} checks passed", SAMPLES.len() + 6);
+        println!("all {} checks passed", SAMPLES.len() + 7);
         ExitCode::SUCCESS
     } else {
         println!("{failures} checks failed");

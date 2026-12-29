@@ -75,3 +75,10 @@ the top of the range wrapped around, and the sample came out as 0 and not as
 1023. Only code without x86 assembly decodes differently, such as every AArch64
 build. The other variants of the transform have at least about twice the headroom
 and are unchanged. ADR0015 in the helper repository records the measurements.
+
+The eighth patch is FFmpeg's own commits d3bc3a73f49 and a50110f5175 of 2026-12-12,
+which no release has yet. They update the codec contexts of changed streams when
+reading ends. Before, a stream that became H.264 in the last packet of a file
+failed an assertion in libavformat/demux.c, which ends the calling program.
+Remove the patch with the update to a version that has these commits. ADR0016 in
+the helper repository records the decision.
