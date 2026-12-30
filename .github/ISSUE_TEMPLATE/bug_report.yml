@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a build, patch, licensing or smoke-test problem.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Command run and inputs used.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Release or commit, target platform/architecture, host OS and container runtime (if used).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Build or test output
+      description: Relevant error lines from the build or smoke test.
+      render: text
